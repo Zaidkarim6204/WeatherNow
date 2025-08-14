@@ -13,10 +13,12 @@ app.secret_key = os.environ.get("SESSION_SECRET", "dev-secret-key")
 # Initialize weather service
 weather_service = WeatherService()
 
-@app.route('/')
+
+@app.route('/', methods=['GET', 'POST'])
 def index():
     """Main page with weather search form."""
     return render_template('index.html')
+
 
 @app.route('/weather', methods=['POST'])
 def get_weather():
@@ -26,20 +28,27 @@ def get_weather():
         if not city:
             flash('Please enter a city name.', 'error')
             return render_template('index.html')
-        
+
         # Get weather data
         weather_data = weather_service.get_weather(city)
-        
+
         if weather_data:
-            return render_template('index.html', weather=weather_data, city=city)
+            return render_template('index.html',
+                                   weather=weather_data,
+                                   city=city)
         else:
-            flash(f'Weather data not found for "{city}". Please check the city name and try again.', 'error')
+            flash(
+                f'Weather data not found for "{city}". Please check the city name and try again.',
+                'error')
             return render_template('index.html')
-            
+
     except Exception as e:
         logging.error(f"Error getting weather data: {str(e)}")
-        flash('An error occurred while fetching weather data. Please try again.', 'error')
+        flash(
+            'An error occurred while fetching weather data. Please try again.',
+            'error')
         return render_template('index.html')
+
 
 @app.route('/api/weather/<city>')
 def api_weather(city):
@@ -52,7 +61,9 @@ def api_weather(city):
             return jsonify({'error': 'City not found'}), 404
     except Exception as e:
         logging.error(f"API error getting weather data: {str(e)}")
-        return jsonify({'error': 'An error occurred while fetching weather data'}), 500
+        return jsonify(
+            {'error': 'An error occurred while fetching weather data'}), 500
+
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
