@@ -16,13 +16,12 @@ weather_service = WeatherService()
 
 @app.route('/', methods=['GET', 'POST'])
 def index():
-    """Main page with weather search form."""
-    return render_template('index.html')
-
-
-@app.route('/weather', methods=['POST'])
-def get_weather():
-    """Get weather data for a city."""
+    """Main page with weather search form and weather data handling."""
+    if request.method == 'GET':
+        # Just show the search form
+        return render_template('index.html')
+    
+    # Handle POST request (form submission)
     try:
         city = request.form.get('city', '').strip()
         if not city:
@@ -33,20 +32,14 @@ def get_weather():
         weather_data = weather_service.get_weather(city)
 
         if weather_data:
-            return render_template('index.html',
-                                   weather=weather_data,
-                                   city=city)
+            return render_template('index.html', weather=weather_data, city=city)
         else:
-            flash(
-                f'Weather data not found for "{city}". Please check the city name and try again.',
-                'error')
+            flash(f'Weather data not found for "{city}". Please check the city name and try again.', 'error')
             return render_template('index.html')
 
     except Exception as e:
         logging.error(f"Error getting weather data: {str(e)}")
-        flash(
-            'An error occurred while fetching weather data. Please try again.',
-            'error')
+        flash('An error occurred while fetching weather data. Please try again.', 'error')
         return render_template('index.html')
 
 
